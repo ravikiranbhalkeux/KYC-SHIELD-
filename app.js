@@ -71,7 +71,7 @@
       col.addEventListener("mouseleave", () => { paused = false; });
       col.addEventListener("click", () => {
         const m = col.dataset.barMode;
-        if (m) openAnalyzer(m);
+        if (m) openAnalyzer(m, { singleMode: true });
       });
     });
 
@@ -105,12 +105,50 @@
   /* ---------- Analyzer Modal Open / Close ---------- */
   const analyzerModal = $("#analyzer-modal");
   const closeAnalyzerBtn = $("#close-analyzer");
+  const analyzerTabs = $("#analyzer-tabs");
+  const analyzerTitleText = $("#analyzer-title-text");
+  const analyzerSubtitle = $("#analyzer-subtitle");
   let lastTriggerEl = null;
 
-  function openAnalyzer(targetMode = "message", { withSample = false } = {}) {
+  const MODE_INFO = {
+    message: {
+      title: "SMS & WhatsApp Scanner",
+      subtitle: "Paste the suspicious SMS, WhatsApp or email message below"
+    },
+    screenshot: {
+      title: "Screenshot Vision AI",
+      subtitle: "Upload or paste a screenshot of the suspicious message"
+    },
+    link: {
+      title: "Look-Alike Link Inspector",
+      subtitle: "Paste the suspicious link without opening it"
+    },
+    call: {
+      title: "Vishing Call Analyzer",
+      subtitle: "Enter who called you and what they asked you to do"
+    },
+    qr: {
+      title: "UPI QR Code Decoder",
+      subtitle: "Upload a QR image to decode safely on your device"
+    }
+  };
+
+  function openAnalyzer(targetMode = "message", { withSample = false, singleMode = false } = {}) {
     lastTriggerEl = document.activeElement;
+    if (mode !== targetMode && result) {
+      result.innerHTML = "";
+    }
     const tab = $(`.tab[data-mode="${targetMode}"]`) || $("#t-message");
     if (tab) selectTab(tab, false);
+
+    if (analyzerTabs) analyzerTabs.hidden = Boolean(singleMode);
+    const info = MODE_INFO[targetMode] || MODE_INFO.message;
+    if (analyzerTitleText) {
+      analyzerTitleText.textContent = singleMode ? info.title : "What did you receive?";
+    }
+    if (analyzerSubtitle) {
+      analyzerSubtitle.textContent = singleMode ? info.subtitle : "Choose an input channel below, then run check";
+    }
 
     if (withSample && msgInput) {
       msgInput.value = SAMPLE_MESSAGE;
@@ -130,8 +168,8 @@
     const focusSel = focusMap[targetMode];
     if (focusSel) {
       setTimeout(() => $(focusSel)?.focus(), 140);
-    } else if (tab) {
-      setTimeout(() => tab.focus(), 140);
+    } else if (closeAnalyzerBtn) {
+      setTimeout(() => closeAnalyzerBtn.focus(), 140);
     }
   }
 
@@ -170,22 +208,29 @@
     msgCount.textContent = `${msgInput.value.length.toLocaleString()}/6,000`;
   }
   function loadSampleAndFocus() {
-    openAnalyzer("message", { withSample: true });
+    openAnalyzer("message", { withSample: true, singleMode: true });
   }
   if (msgInput) {
     msgInput.addEventListener("input", updateMsgCount);
     updateMsgCount();
   }
-  if (tryExampleBtn) tryExampleBtn.addEventListener("click", loadSampleAndFocus);
+  if (tryExampleBtn) tryExampleBtn.addEventListener("click", () => {
+    if (msgInput) {
+      msgInput.value = SAMPLE_MESSAGE;
+      updateMsgCount();
+      showError("");
+      msgInput.focus();
+    }
+  });
   if (heroDemoBtn) heroDemoBtn.addEventListener("click", loadSampleAndFocus);
 
-  /* ---------- Capability cards & buttons -> open matching analyzer mode ---------- */
+  /* ---------- Capability cards & buttons -> open matching single-mode panel ---------- */
   $$("[data-open-analyzer]").forEach((btn) => {
-    btn.addEventListener("click", () => openAnalyzer(btn.dataset.openAnalyzer || "message"));
+    btn.addEventListener("click", () => openAnalyzer(btn.dataset.openAnalyzer || "message", { singleMode: false }));
   });
 
   $$("[data-jump-mode]").forEach((card) => {
-    const go = () => openAnalyzer(card.dataset.jumpMode);
+    const go = () => openAnalyzer(card.dataset.jumpMode, { singleMode: true });
     card.addEventListener("click", go);
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }

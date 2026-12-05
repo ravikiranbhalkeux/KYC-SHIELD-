@@ -602,6 +602,7 @@ body.modal-open { overflow: hidden; }
   border: 1px solid var(--border);
   border-radius: 16px;
 }
+.tabs[hidden] { display: none; }
 .tab {
   flex: 1 0 auto;
   display: inline-flex;
@@ -1508,7 +1509,7 @@ fieldset legend { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bott
     <div class="checker-shell" id="check">
       <div class="checker-bar">
         <div>
-          <div class="checker-bar-title" id="check-title"><span class="live-dot" aria-hidden="true"></span> What did you receive?</div>
+          <div class="checker-bar-title" id="check-title"><span class="live-dot" aria-hidden="true"></span> <span id="analyzer-title-text">What did you receive?</span></div>
           <span class="checker-bar-sub" id="analyzer-subtitle">Choose an input channel below, then run check</span>
         </div>
         <button type="button" class="modal-close-btn" id="close-analyzer" aria-label="Back to capabilities">
@@ -1516,7 +1517,7 @@ fieldset legend { font-size: 14px; font-weight: 600; color: #e2e8f0; margin-bott
         </button>
       </div>
 
-      <div class="tabs" role="tablist" aria-label="Type of input">
+      <div class="tabs" id="analyzer-tabs" role="tablist" aria-label="Type of input">
         <button class="tab" role="tab" id="t-message" aria-controls="p-message" aria-selected="true" data-mode="message"><i class="ph ph-chat-text" aria-hidden="true"></i>Message</button>
         <button class="tab" role="tab" id="t-screenshot" aria-controls="p-screenshot" aria-selected="false" tabindex="-1" data-mode="screenshot"><i class="ph ph-image" aria-hidden="true"></i>Screenshot</button>
         <button class="tab" role="tab" id="t-link" aria-controls="p-link" aria-selected="false" tabindex="-1" data-mode="link"><i class="ph ph-link" aria-hidden="true"></i>Link</button>
