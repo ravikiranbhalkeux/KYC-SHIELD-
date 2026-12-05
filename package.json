@@ -1,0 +1,7 @@
+{
+  "name": "kyc-shield",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI checker for fake KYC and bank messages, calls, links and QR codes (India).",
+  "engines": { "node": ">=18" }
+}
