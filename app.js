@@ -41,6 +41,67 @@
   }, { threshold: 0.12 });
   $$(".rv").forEach((el) => (reduce ? el.classList.add("in") : rvIO.observe(el)));
 
+  /* ---------- Live 5-Mode Bar Chart & Risk Counter Animations ---------- */
+  const barChart = $("#live-bar-chart");
+  const modeStatusEl = $("#live-mode-status");
+  if (barChart) {
+    const cols = $$(".bar-col", barChart);
+    let activeIdx = 2;
+    let paused = false;
+
+    function setBarActive(idx) {
+      activeIdx = idx;
+      cols.forEach((col, i) => {
+        const fill = $(".bar-fill", col);
+        const base = Number(col.dataset.base) || 60;
+        const on = i === idx;
+        col.classList.toggle("is-active", on);
+        if (fill) {
+          fill.classList.toggle("active", on);
+          fill.style.height = `${on ? Math.min(94, base + 12) : base}%`;
+        }
+      });
+      if (modeStatusEl && cols[idx]) {
+        modeStatusEl.textContent = `Scanning ${cols[idx].dataset.barName} \u00B7 Gemini + offline`;
+      }
+    }
+
+    cols.forEach((col, i) => {
+      col.addEventListener("mouseenter", () => { paused = true; setBarActive(i); });
+      col.addEventListener("mouseleave", () => { paused = false; });
+      col.addEventListener("click", () => {
+        const m = col.dataset.barMode;
+        if (m) openAnalyzer(m);
+      });
+    });
+
+    if (!reduce && cols.length) {
+      setInterval(() => {
+        if (!paused) setBarActive((activeIdx + 1) % cols.length);
+      }, 1800);
+    }
+  }
+
+  const riskCounter = $("#risk-counter");
+  if (riskCounter && !reduce) {
+    let animatedRisk = false;
+    const riskIO = new IntersectionObserver((entries) => {
+      if (animatedRisk || !entries.some((e) => e.isIntersecting)) return;
+      animatedRisk = true;
+      const start = performance.now();
+      const duration = 900;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        riskCounter.textContent = `${Math.round(40 + eased * 57)}%`;
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      riskIO.disconnect();
+    }, { threshold: 0.4 });
+    riskIO.observe(riskCounter);
+  }
+
   /* ---------- Analyzer Modal Open / Close ---------- */
   const analyzerModal = $("#analyzer-modal");
   const closeAnalyzerBtn = $("#close-analyzer");
